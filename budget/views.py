@@ -8,19 +8,20 @@ from rest_framework.permissions import IsAuthenticatedOrReadOnly
 
 #Plaid Imports
 from plaid import create_token
-from services import client #need to create the client in services
+from services import create_client
 
 #This request will be made by the application after the user logs into the app
 #It could also happen when they click "Connect Bank"
 @require_POST
 def create_link_token(request):
     #Call the DB using the Django ORM to get the user's id to attach to the response
+    client = create_client()
     client_user_id = 123 #sample ID for now
-
+    
     # Create a link_token for the given user
     response = client.link.create_token(
-            products=["auth"],
-            client_name="Plaid Test App",
+            products=["transactions"],
+            client_name="MyBudget",
             country_codes=['US'],
             redirect_uri='https://domainname.com/oauth-page.html',
             language='en',
