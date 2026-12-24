@@ -1,31 +1,31 @@
 from django.db import models
+from django.contrib.auth.models import AbstractUser
 
+# Django models create an autoincrementing id by default
+# example: id = models.BigAutoField(primary_key=True)
 
-class User(models.Model):
-    id
-    name
-    email
-    password
-    phone_number #optional
-    bank_accounts #list of account_id's
+# AbstractUser gives access to normal user fields plus whatever I add (phone number in this case)
+class User(AbstractUser):
+    phone_number = models.CharField(max_length=20, blank=True)
+    item_id = models.CharField(max_length=255, blank=True, null=True)
+    access_token = models.CharField(max_length=255, blank=True, null=True)
 
-    def __str__(self):
-        return self.name
+class Category(models.Model):
+    budget = models.DecimalField(max_digits=12, decimal_places=2)
+    amount_remaining = models.DecimalField(max_digits=12, decimal_places=2)
+    #subtract purchases from budget. Reset monthly
 
-class category(models.Model):
-    id
-    budget #monthly budget
-    amount_remaining #subtract purchases from budget. Reset monthly
+class BankAccount(models.Model):
 
-class transaction(models.Model):
-    id
-    timestamp
-    amount
-    description
-    account_id #fk
-    category_id #fk
+    ACCOUNT_TYPES = [('checking', 'Checking'), ('savings', 'Savings')]
 
-class account(models.Model):
-    user_id #fk
-    type #checking, savings
-    balance
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    account_type = models.CharField(max_length=10, choices=ACCOUNT_TYPES)
+    balance = models.DecimalField(max_digits=12, decimal_places=2)
+
+class Transaction(models.Model):
+    timestamp = models.DateTimeField() #think I will add the timestamp from the bank record
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    description = models.CharField(max_length=255, blank=True)
+    account = models.ForeignKey(BankAccount, on_delete=models.CASCADE)
+    category = models.ForeignKey(Category, on_delete=models.CASCADE)
